@@ -36,6 +36,11 @@ ipcMain.handle("radio:search", async (_event, filters = {}) => {
 });
 
 ipcMain.handle("radio:open-nogoum", async () => shell.openExternal("https://www.nogoumfm.net/live-radio-stream"));
+ipcMain.handle("radio:open-reciter", async (_event, name) => {
+  const pages = { hazza: "https://qurangallery.com/listen/ar/radio/hazza-al-balushi", nasser: "https://qurangallery.com/listen/ar/radio/radio-nasser-alqatami" };
+  if (!Object.prototype.hasOwnProperty.call(pages, name)) throw new Error("Unknown reciter page");
+  return shell.openExternal(pages[name]);
+});
 
 function createWindow() {
   const win = new BrowserWindow({
