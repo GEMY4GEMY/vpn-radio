@@ -35,7 +35,7 @@ button{font:inherit;cursor:pointer}.primary{background:linear-gradient(110deg,#3
 <div class="layout">
 <aside><h3>LIBRARY</h3><button class="nav active" data-view="all">🌐 Discover <span>›</span></button><button class="nav" data-view="favorites">★ Favorites</button><h3 style="margin-top:25px">REGIONS</h3><button class="nav" data-country="EG">🇪🇬 Egypt</button><button class="nav" data-country="SA">🇸🇦 Saudi Arabia</button><button class="nav" data-country="AE">🇦🇪 UAE</button><button class="nav" data-country="US">🇺🇸 United States</button><button class="nav" data-country="GB">🇬🇧 United Kingdom</button></aside>
 <main><h1 id="heading">Discover stations</h1><p class="sub">Explore live radio from around the world.</p>
-<div class="toolbar"><input id="search" placeholder="Search station, city or genre…" autocomplete="off"><select id="sort"><option value="votes">Popular stations</option><option value="clickcount">Most played</option><option value="name">Station name</option></select><button class="primary" id="searchBtn">Search</button></div>
+<div class="toolbar"><input id="search" placeholder="Search station, city or genre…" autocomplete="off"><select id="genre" aria-label="Station genre"><option value="">All genres</option><option value="music">Music</option><option value="news">News</option><option value="sports">Sports</option><option value="talk">Talk</option><option value="classical">Classical</option><option value="jazz">Jazz</option><option value="quran">Quran</option></select><select id="sort" aria-label="Sort stations"><option value="votes">Popular stations</option><option value="clickcount">Most played</option><option value="name">Station name</option></select><button class="primary" id="searchBtn">Search</button></div>
 <div class="grid" id="stations"><div class="empty">Loading stations…</div></div>
 <div id="notice">Station directory is provided by Radio Browser. Availability depends on the station and your network. If a stream is blocked by your organization, request access from the network administrator.</div>
 </main></div>
@@ -76,7 +76,7 @@ audio.addEventListener("error",()=>$("nowStatus").textContent="Stream unavailabl
 audio.addEventListener("ended",()=>{$("toggle").textContent="▶";$("nowStatus").textContent="Stream ended."});
 $("searchBtn").onclick=()=>{currentView="all";currentCountry="";$("heading").textContent="Discover stations";load()};
 $("search").addEventListener("keydown",e=>{if(e.key==="Enter")$("searchBtn").click()});
-$("sort").onchange=load;
+$("sort").onchange=load;$("genre").onchange=load;
 document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>{document.querySelectorAll(".nav").forEach(n=>n.classList.remove("active"));b.classList.add("active");if(b.dataset.view){currentView=b.dataset.view;currentCountry="";$("heading").textContent=currentView==="favorites"?"Your favorites":"Discover stations";load()}else if(b.dataset.country){currentView="all";currentCountry=b.dataset.country;$("heading").textContent=b.textContent.trim();load()}});
 audio.volume=.8;load();
 </script></body></html>
