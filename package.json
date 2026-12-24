@@ -1,0 +1,25 @@
+{
+  "name": "vpn-radio",
+  "version": "0.1.0",
+  "description": "Portable internet radio player for Windows 10 and 11",
+  "main": "src/main.js",
+  "author": "VPN RADIO",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^34.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.vpnradio.player",
+    "productName": "VPN RADIO",
+    "asar": true,
+    "directories": { "output": "dist" },
+    "files": ["src/**/*", "package.json"],
+    "win": { "target": [{ "target": "portable", "arch": ["x64"] }] },
+    "portable": { "artifactName": "VPN-RADIO-Portable-${version}.exe" }
+  }
+}
