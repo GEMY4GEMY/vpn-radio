@@ -56,10 +56,14 @@ async function load(){if(currentView==="favorites"){stations=favoriteStations.fi
 try{let p=new URLSearchParams({hidebroken:"true",limit:"72",order:$("sort").value,reverse:"true"});
 if(currentCountry)p.set("countrycode",currentCountry);
 const q=$("search").value.trim();if(q)p.set("name",q);
+const genre=$("genre").value;if(genre)p.set("tag",genre);
 stations=await api("/json/stations/search?"+p.toString());
 render();setStatus(stations.length+" stations found");
 }catch(e){$("stations").innerHTML='<div class="empty">Could not reach the station directory.<br>Check your internet connection or try again later.<br><br>'+safeText(e.message)+'</div>';setStatus("Directory unavailable")}}
 function render(){let list=currentView==="favorites"?stations.filter(s=>favorites.has(s.stationuuid)):stations;
+const query=$("search").value.trim().toLowerCase(), genre=$("genre").value.toLowerCase();
+if(currentView==="favorites"&&query)list=list.filter(s=>[s.name,s.country,s.state,s.tags].filter(Boolean).join(" ").toLowerCase().includes(query));
+if(currentView==="favorites"&&genre)list=list.filter(s=>String(s.tags||"").toLowerCase().includes(genre));
 if(currentView==="favorites"&&!list.length){$("stations").innerHTML='<div class="empty">No favorites in this result. Search for stations and tap ☆ to save them.</div>';return}
 $("stations").innerHTML=list.length?list.map(s=>'<article class="station"><div class="stationIcon">♫</div><div class="stationInfo"><div class="stationName" title="'+safeText(s.name)+'">'+safeText(s.name||"Unnamed station")+'</div><div class="stationMeta">'+safeText([s.country,s.state,s.tags].filter(Boolean).join(" · ").slice(0,85))+'</div></div><button class="fav '+(favorites.has(s.stationuuid)?"on":"")+'" data-fav="'+safeText(s.stationuuid)+'" title="Favorite">'+(favorites.has(s.stationuuid)?"★":"☆")+'</button><button class="play" data-play="'+safeText(s.stationuuid)+'" title="Play">▶</button></article>').join(""):'<div class="empty">No stations found. Try a different search.</div>'}
 $("stations").addEventListener("click",e=>{const f=e.target.closest("[data-fav]");if(f){const id=f.dataset.fav;
