@@ -51,13 +51,13 @@ function saveFavorites(){localStorage.setItem("vpnradio-favorites",JSON.stringif
 const endpoints=["https://de1.api.radio-browser.info","https://at1.api.radio-browser.info","https://nl1.api.radio-browser.info"];
 function setStatus(t){$("connection").textContent="● "+t}
 function safeText(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-async function api(path){let last;for(const host of endpoints){try{const r=await fetch(host+path,{headers:{"User-Agent":"VPN-RADIO/0.1"}});if(!r.ok)throw Error("HTTP "+r.status);return await r.json()}catch(e){last=e}}throw last||Error("Directory unavailable")}
+async function api(_path,filters){if(!window.radioApp?.searchStations)throw Error("Desktop network bridge unavailable");return await window.radioApp.searchStations(filters)}
 async function load(){if(currentView==="favorites"){stations=favoriteStations.filter(s=>typeof s==="object"&&s.stationuuid);render();setStatus(stations.length+" saved favorites");return}setStatus("Loading directory");$("stations").innerHTML='<div class="empty">Connecting to station directory…</div>';
 try{let p=new URLSearchParams({hidebroken:"true",limit:"72",order:$("sort").value,reverse:"true"});
 if(currentCountry)p.set("countrycode",currentCountry);
 const q=$("search").value.trim();if(q)p.set("name",q);
 const genre=$("genre").value;if(genre)p.set("tag",genre);
-stations=await api("/json/stations/search?"+p.toString());
+stations=await api("",Object.fromEntries(p.entries()));
 render();setStatus(stations.length+" stations found");
 }catch(e){$("stations").innerHTML='<div class="empty">Could not reach the station directory.<br>Check your internet connection or try again later.<br><br>'+safeText(e.message)+'</div>';setStatus("Directory unavailable")}}
 function render(){let list=currentView==="favorites"?stations.filter(s=>favorites.has(s.stationuuid)):stations;
