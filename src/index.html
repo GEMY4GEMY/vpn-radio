@@ -33,7 +33,7 @@ button{font:inherit;cursor:pointer}.primary{background:linear-gradient(110deg,#3
 <body>
 <header><div class="brand"><div class="logo">♫</div><div>VPN RADIO<div class="status">WORLDWIDE LIVE RADIO</div></div></div><div class="status" id="connection">● Ready</div></header>
 <div class="layout">
-<aside><h3>LIBRARY</h3><button class="nav active" data-view="all">🌐 Discover <span>›</span></button><button class="nav" data-view="favorites">★ Favorites</button><h3 style="margin-top:25px">REGIONS</h3><button class="nav" data-country="EG">🇪🇬 Egypt</button><button class="nav" data-country="SA">🇸🇦 Saudi Arabia</button><button class="nav" data-country="AE">🇦🇪 UAE</button><button class="nav" data-country="US">🇺🇸 United States</button><button class="nav" data-country="GB">🇬🇧 United Kingdom</button></aside>
+<aside><h3>LIBRARY</h3><button class="nav active" data-view="all">🌐 Discover <span>›</span></button><button class="nav" data-view="popular">⭐ Popular stations</button><button class="nav" data-view="favorites">★ Favorites</button><h3 style="margin-top:25px">REGIONS</h3><button class="nav" data-country="EG">🇪🇬 Egypt</button><button class="nav" data-country="SA">🇸🇦 Saudi Arabia</button><button class="nav" data-country="AE">🇦🇪 UAE</button><button class="nav" data-country="US">🇺🇸 United States</button><button class="nav" data-country="GB">🇬🇧 United Kingdom</button></aside>
 <main><h1 id="heading">Discover stations</h1><p class="sub">Explore live radio from around the world.</p>
 <div class="toolbar"><input id="search" placeholder="Search station, city or genre…" autocomplete="off"><select id="genre" aria-label="Station genre"><option value="">All genres</option><option value="music">Music</option><option value="news">News</option><option value="sports">Sports</option><option value="talk">Talk</option><option value="classical">Classical</option><option value="jazz">Jazz</option><option value="quran">Quran</option></select><select id="sort" aria-label="Sort stations"><option value="votes">Popular stations</option><option value="clickcount">Most played</option><option value="name">Station name</option></select><button class="primary" id="searchBtn">Search</button></div>
 <div class="grid" id="stations"><div class="empty">Loading stations…</div></div>
@@ -49,21 +49,31 @@ try{favoriteStations=JSON.parse(localStorage.getItem("vpnradio-favorites")||"[]"
 let favorites=new Set(favoriteStations.map(s=>typeof s==="string"?s:s.stationuuid).filter(Boolean));
 function saveFavorites(){localStorage.setItem("vpnradio-favorites",JSON.stringify(favoriteStations))}
 const endpoints=["https://de1.api.radio-browser.info","https://at1.api.radio-browser.info","https://nl1.api.radio-browser.info"];
+const builtInStations=[
+{stationuuid:"builtin-quran-cairo",name:"إذاعة القرآن الكريم من القاهرة",country:"Egypt",tags:"quran,religious,islamic",url:"https://stream.radiojar.com/8s5u5tpdtwzuv",url_resolved:"https://stream.radiojar.com/8s5u5tpdtwzuv"},
+{stationuuid:"builtin-nogoum",name:"Nogoum FM",country:"Egypt",tags:"music,arabic,pop",url:"https://stream-159.zeno.fm/qb1zvsykm98uv",url_resolved:"https://stream-159.zeno.fm/qb1zvsykm98uv"},
+{stationuuid:"builtin-radio9090",name:"Radio 9090",country:"Egypt",tags:"music,egyptian,radio",url:"https://9090streaming.mobtada.com/9090FMEGYPT",url_resolved:"https://9090streaming.mobtada.com/9090FMEGYPT"},
+{stationuuid:"builtin-mix878",name:"87.8 Mix FM",country:"Egypt",tags:"music,mix,pop",url:"https://stream-29.zeno.fm/na3vpvn10qruv",url_resolved:"https://stream-29.zeno.fm/na3vpvn10qruv"},
+{stationuuid:"builtin-mishary",name:"إذاعة مشاري العفاسي",country:"Kuwait",tags:"quran,religious,islamic",url:"https://qurango.net/radio/mishary_alafasi",url_resolved:"https://qurango.net/radio/mishary_alafasi"},
+{stationuuid:"builtin-yasser",name:"إذاعة ياسر الدوسري",country:"Saudi Arabia",tags:"quran,religious,islamic",url:"https://qurango.net/radio/yasser_aldosari",url_resolved:"https://qurango.net/radio/yasser_aldosari"},
+{stationuuid:"builtin-amrdiab",name:"Amr Diab Radio",country:"Egypt",tags:"music,pop,arabic",url:"https://stream-40.zeno.fm/xa4yhh4k838uv",url_resolved:"https://stream-40.zeno.fm/xa4yhh4k838uv"},
+{stationuuid:"builtin-radiohits",name:"Radio Hits 88.2 Cairo",country:"Egypt",tags:"music,hits,pop",url:"https://radiohits882.radioca.st/;",url_resolved:"https://radiohits882.radioca.st/;"}
+];
 function setStatus(t){$("connection").textContent="● "+t}
 function safeText(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 async function api(_path,filters){if(!window.radioApp?.searchStations)throw Error("Desktop network bridge unavailable");return await window.radioApp.searchStations(filters)}
-async function load(){if(currentView==="favorites"){stations=favoriteStations.filter(s=>typeof s==="object"&&s.stationuuid);render();setStatus(stations.length+" saved favorites");return}setStatus("Loading directory");$("stations").innerHTML='<div class="empty">Connecting to station directory…</div>';
+async function load(){if(currentView==="favorites"){stations=favoriteStations.filter(s=>typeof s==="object"&&s.stationuuid);render();setStatus(stations.length+" saved favorites");return}if(currentView==="popular"){stations=builtInStations.slice();render();setStatus(stations.length+" built-in stations · no directory needed");return}setStatus("Loading directory");$("stations").innerHTML='<div class="empty">Connecting to station directory…</div>';
 try{let p=new URLSearchParams({hidebroken:"true",limit:"72",order:$("sort").value,reverse:"true"});
 if(currentCountry)p.set("countrycode",currentCountry);
 const q=$("search").value.trim();if(q)p.set("name",q);
 const genre=$("genre").value;if(genre)p.set("tag",genre);
 stations=await api("",Object.fromEntries(p.entries()));
 render();setStatus(stations.length+" stations found");
-}catch(e){$("stations").innerHTML='<div class="empty">Could not reach the station directory.<br>Check your internet connection or try again later.<br><br>'+safeText(e.message)+'</div>';setStatus("Directory unavailable")}}
+}catch(e){stations=builtInStations.slice();render();setStatus("Directory offline · showing built-in stations");$("notice").textContent="Directory lookup failed: "+e.message+". Built-in stations are shown; playback still depends on access to each stream provider."; }
 function render(){let list=currentView==="favorites"?stations.filter(s=>favorites.has(s.stationuuid)):stations;
 const query=$("search").value.trim().toLowerCase(), genre=$("genre").value.toLowerCase();
-if(currentView==="favorites"&&query)list=list.filter(s=>[s.name,s.country,s.state,s.tags].filter(Boolean).join(" ").toLowerCase().includes(query));
-if(currentView==="favorites"&&genre)list=list.filter(s=>String(s.tags||"").toLowerCase().includes(genre));
+if((currentView==="favorites"||currentView==="popular")&&query)list=list.filter(s=>[s.name,s.country,s.state,s.tags].filter(Boolean).join(" ").toLowerCase().includes(query));
+if((currentView==="favorites"||currentView==="popular")&&genre)list=list.filter(s=>String(s.tags||"").toLowerCase().includes(genre));
 if(currentView==="favorites"&&!list.length){$("stations").innerHTML='<div class="empty">No favorites in this result. Search for stations and tap ☆ to save them.</div>';return}
 $("stations").innerHTML=list.length?list.map(s=>'<article class="station"><div class="stationIcon">♫</div><div class="stationInfo"><div class="stationName" title="'+safeText(s.name)+'">'+safeText(s.name||"Unnamed station")+'</div><div class="stationMeta">'+safeText([s.country,s.state,s.tags].filter(Boolean).join(" · ").slice(0,85))+'</div></div><button class="fav '+(favorites.has(s.stationuuid)?"on":"")+'" data-fav="'+safeText(s.stationuuid)+'" title="Favorite">'+(favorites.has(s.stationuuid)?"★":"☆")+'</button><button class="play" data-play="'+safeText(s.stationuuid)+'" title="Play">▶</button></article>').join(""):'<div class="empty">No stations found. Try a different search.</div>'}
 $("stations").addEventListener("click",e=>{const f=e.target.closest("[data-fav]");if(f){const id=f.dataset.fav;
@@ -81,6 +91,6 @@ audio.addEventListener("ended",()=>{$("toggle").textContent="▶";$("nowStatus")
 $("searchBtn").onclick=()=>{currentView="all";currentCountry="";$("heading").textContent="Discover stations";load()};
 $("search").addEventListener("keydown",e=>{if(e.key==="Enter")$("searchBtn").click()});
 $("sort").onchange=load;$("genre").onchange=load;
-document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>{document.querySelectorAll(".nav").forEach(n=>n.classList.remove("active"));b.classList.add("active");if(b.dataset.view){currentView=b.dataset.view;currentCountry="";$("heading").textContent=currentView==="favorites"?"Your favorites":"Discover stations";load()}else if(b.dataset.country){currentView="all";currentCountry=b.dataset.country;$("heading").textContent=b.textContent.trim();load()}});
+document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>{document.querySelectorAll(".nav").forEach(n=>n.classList.remove("active"));b.classList.add("active");if(b.dataset.view){currentView=b.dataset.view;currentCountry="";$("heading").textContent=currentView==="favorites"?"Your favorites":currentView==="popular"?"Popular stations":"Discover stations";load()}else if(b.dataset.country){currentView="all";currentCountry=b.dataset.country;$("heading").textContent=b.textContent.trim();load()}});
 audio.volume=.8;load();
 </script></body></html>
