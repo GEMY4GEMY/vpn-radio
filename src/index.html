@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https: http:; media-src https: http: blob:; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<title>VPN RADIO</title>
+<style>
+:root{color-scheme:dark;--bg:#09111f;--panel:#111d30;--panel2:#17263c;--line:#263952;--muted:#91a4bd;--text:#f4f7fb;--cyan:#42d6cf;--blue:#548bff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#18365b 0,transparent 38%),var(--bg);color:var(--text);font:15px "Segoe UI",Arial,sans-serif;min-height:100vh}
+header{height:76px;padding:0 28px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#09111fd9;position:sticky;top:0;z-index:3;backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:1.6px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--cyan),#4777ff);display:grid;place-items:center;color:#071322;font-size:22px}
+.status{color:var(--muted);font-size:12px}.layout{display:grid;grid-template-columns:220px 1fr;gap:22px;max-width:1440px;margin:auto;padding:26px}
+aside,.player,.toolbar,.station{background:var(--panel);border:1px solid var(--line);border-radius:17px}
+aside{padding:18px;height:max-content}aside h3{font-size:11px;color:var(--muted);letter-spacing:1.5px;margin:6px 10px 14px}
+.nav{width:100%;padding:12px 13px;border:0;border-radius:10px;background:transparent;color:#c3d0e0;text-align:left;cursor:pointer;margin:3px 0;font-size:14px}.nav.active,.nav:hover{background:#1c304a;color:white}.nav span{float:right;color:var(--muted)}
+main h1{font-size:27px;margin:2px 0 5px} .sub{color:var(--muted);margin:0 0 20px}
+.toolbar{padding:13px;display:flex;gap:10px;align-items:center;margin-bottom:17px}
+input,select{background:#0b1627;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:12px;font:inherit;outline:none}input{flex:1;min-width:100px}select{max-width:180px}
+button{font:inherit;cursor:pointer}.primary{background:linear-gradient(110deg,#35cfc7,#5587ff);border:0;color:#061321;font-weight:700;border-radius:10px;padding:12px 17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:12px}
+.station{padding:15px;display:flex;gap:12px;align-items:center;min-width:0;transition:.18s}.station:hover{border-color:#4775a5;transform:translateY(-1px)}
+.stationIcon{width:47px;height:47px;flex:0 0 47px;border-radius:13px;background:#203a54;display:grid;place-items:center;font-size:20px;color:var(--cyan)}
+.stationInfo{min-width:0;flex:1}.stationName{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stationMeta{font-size:12px;color:var(--muted);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.play,.fav{border:1px solid var(--line);background:#0d1a2b;color:white;border-radius:10px;width:38px;height:38px}.play:hover{background:#244b66}.fav{font-size:18px;color:#a8b8cc}.fav.on{color:#ffcb68}
+.player{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);width:min(900px,calc(100% - 36px));padding:13px 18px;display:flex;align-items:center;gap:15px;box-shadow:0 15px 55px #0009;z-index:4}
+.disc{width:48px;height:48px;border-radius:50%;background:radial-gradient(circle,#0b1726 0 20%,#40d4cb 22% 28%,#193b5a 30% 100%);flex:0 0 48px}
+.now{min-width:0;flex:1}.now strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.now small{color:var(--muted)}
+.player button{border:0;background:transparent;color:white;font-size:21px;padding:7px}.volume{width:100px;accent-color:var(--cyan)}
+.empty{padding:40px;text-align:center;color:var(--muted);grid-column:1/-1;background:var(--panel);border:1px dashed var(--line);border-radius:15px}
+#notice{color:var(--muted);font-size:12px;margin:14px 2px 100px;line-height:1.5}
+@media(max-width:720px){.layout{grid-template-columns:1fr;padding:14px}.layout aside{display:flex;gap:4px;overflow:auto;padding:9px}.layout aside h3{display:none}.nav{white-space:nowrap;width:auto}.toolbar{flex-wrap:wrap}select{max-width:none;flex:1}.player{gap:8px;padding:10px}.volume{width:65px}header{padding:0 15px}}
+</style></head>
+<body>
+<header><div class="brand"><div class="logo">♫</div><div>VPN RADIO<div class="status">WORLDWIDE LIVE RADIO</div></div></div><div class="status" id="connection">● Ready</div></header>
+<div class="layout">
+<aside><h3>LIBRARY</h3><button class="nav active" data-view="all">🌐 Discover <span>›</span></button><button class="nav" data-view="favorites">★ Favorites</button><h3 style="margin-top:25px">REGIONS</h3><button class="nav" data-country="EG">🇪🇬 Egypt</button><button class="nav" data-country="SA">🇸🇦 Saudi Arabia</button><button class="nav" data-country="AE">🇦🇪 UAE</button><button class="nav" data-country="US">🇺🇸 United States</button><button class="nav" data-country="GB">🇬🇧 United Kingdom</button></aside>
+<main><h1 id="heading">Discover stations</h1><p class="sub">Explore live radio from around the world.</p>
+<div class="toolbar"><input id="search" placeholder="Search station, city or genre…" autocomplete="off"><select id="sort"><option value="votes">Popular stations</option><option value="clickcount">Most played</option><option value="name">Station name</option></select><button class="primary" id="searchBtn">Search</button></div>
+<div class="grid" id="stations"><div class="empty">Loading stations…</div></div>
+<div id="notice">Station directory is provided by Radio Browser. Availability depends on the station and your network. If a stream is blocked by your organization, request access from the network administrator.</div>
+</main></div>
+<div class="player"><div class="disc"></div><div class="now"><strong id="nowName">Choose a station</strong><small id="nowStatus">Ready to play</small></div><button id="toggle" title="Play / pause">▶</button><button id="stop" title="Stop">■</button><span style="color:var(--muted)">VOL</span><input class="volume" id="volume" type="range" min="0" max="1" step=".01" value=".8"></div>
+<audio id="audio" crossorigin="anonymous"></audio>
+<script>
+const $=id=>document.getElementById(id), audio=$("audio");
+let stations=[], currentView="all", currentCountry="", currentStation=null, favorites=new Set(JSON.parse(localStorage.getItem("vpnradio-favorites")||"[]"));
+const endpoints=["https://de1.api.radio-browser.info","https://at1.api.radio-browser.info","https://nl1.api.radio-browser.info"];
+function setStatus(t){$("connection").textContent="● "+t}
+function safeText(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function api(path){let last;for(const host of endpoints){try{const r=await fetch(host+path,{headers:{"User-Agent":"VPN-RADIO/0.1"}});if(!r.ok)throw Error("HTTP "+r.status);return await r.json()}catch(e){last=e}}throw last||Error("Directory unavailable")}
+async function load(){setStatus("Loading directory");$("stations").innerHTML='<div class="empty">Connecting to station directory…</div>';
+try{let p=new URLSearchParams({hidebroken:"true",limit:"72",order:$("sort").value,reverse:"true"});
+if(currentCountry)p.set("countrycode",currentCountry);
+const q=$("search").value.trim();if(q)p.set("name",q);
+stations=await api("/json/stations/search?"+p.toString());
+render();setStatus(stations.length+" stations found");
+}catch(e){$("stations").innerHTML='<div class="empty">Could not reach the station directory.<br>Check your internet connection or try again later.<br><br>'+safeText(e.message)+'</div>';setStatus("Directory unavailable")}}
+function render(){let list=currentView==="favorites"?stations.filter(s=>favorites.has(s.stationuuid)):stations;
+if(currentView==="favorites"&&!list.length){$("stations").innerHTML='<div class="empty">No favorites in this result. Search for stations and tap ☆ to save them.</div>';return}
+$("stations").innerHTML=list.length?list.map(s=>'<article class="station"><div class="stationIcon">♫</div><div class="stationInfo"><div class="stationName" title="'+safeText(s.name)+'">'+safeText(s.name||"Unnamed station")+'</div><div class="stationMeta">'+safeText([s.country,s.state,s.tags].filter(Boolean).join(" · ").slice(0,85))+'</div></div><button class="fav '+(favorites.has(s.stationuuid)?"on":"")+'" data-fav="'+safeText(s.stationuuid)+'" title="Favorite">'+(favorites.has(s.stationuuid)?"★":"☆")+'</button><button class="play" data-play="'+safeText(s.stationuuid)+'" title="Play">▶</button></article>').join(""):'<div class="empty">No stations found. Try a different search.</div>'}
+$("stations").addEventListener("click",e=>{const f=e.target.closest("[data-fav]");if(f){const id=f.dataset.fav;favorites.has(id)?favorites.delete(id):favorites.add(id);localStorage.setItem("vpnradio-favorites",JSON.stringify([...favorites]));render();return}const p=e.target.closest("[data-play]");if(p){const s=stations.find(x=>x.stationuuid===p.dataset.play);if(s)play(s)}});
+async function play(s){currentStation=s;audio.src=s.url_resolved||s.url;audio.load();$("nowName").textContent=s.name;$("nowStatus").textContent="Connecting…";$("toggle").textContent="Ⅱ";try{await audio.play();$("nowStatus").textContent="LIVE · "+(s.country||"Internet radio");setStatus("Playing")}catch(e){$("nowStatus").textContent="Could not play this stream · "+e.message;setStatus("Playback error")}}
+$("toggle").onclick=async()=>{if(!currentStation){$("nowStatus").textContent="Select a station first";return}if(audio.paused){try{await audio.play();$("toggle").textContent="Ⅱ"}catch(e){$("nowStatus").textContent="Playback failed"}}else{audio.pause();$("toggle").textContent="▶";$("nowStatus").textContent="Paused"}};
+$("stop").onclick=()=>{audio.pause();audio.removeAttribute("src");audio.load();$("toggle").textContent="▶";$("nowStatus").textContent="Stopped"};
+$("volume").oninput=e=>audio.volume=Number(e.target.value);
+audio.addEventListener("waiting",()=>$("nowStatus").textContent="Buffering…");
+audio.addEventListener("playing",()=>$("nowStatus").textContent="LIVE · "+(currentStation?.country||"Internet radio"));
+audio.addEventListener("error",()=>$("nowStatus").textContent="Stream unavailable. Try another station.");
+$("searchBtn").onclick=()=>{currentView="all";currentCountry="";$("heading").textContent="Discover stations";load()};
+$("search").addEventListener("keydown",e=>{if(e.key==="Enter")$("searchBtn").click()});
+$("sort").onchange=load;
+document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>{document.querySelectorAll(".nav").forEach(n=>n.classList.remove("active"));b.classList.add("active");if(b.dataset.view){currentView=b.dataset.view;currentCountry="";$("heading").textContent=currentView==="favorites"?"Your favorites":"Discover stations";load()}else if(b.dataset.country){currentView="all";currentCountry=b.dataset.country;$("heading").textContent=b.textContent.trim();load()}});
+audio.volume=.8;load();
+</script></body></html>
