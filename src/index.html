@@ -69,7 +69,7 @@ const q=$("search").value.trim();if(q)p.set("name",q);
 const genre=$("genre").value;if(genre)p.set("tag",genre);
 stations=await api("",Object.fromEntries(p.entries()));
 render();setStatus(stations.length+" stations found");
-}catch(e){stations=builtInStations.slice();render();setStatus("Directory offline · showing built-in stations");$("notice").textContent="Directory lookup failed: "+e.message+". Built-in stations are shown; playback still depends on access to each stream provider."; }
+}catch(e){stations=builtInStations.slice();render();setStatus("Directory offline · showing built-in stations");$("notice").textContent="Directory lookup failed: "+e.message+". Built-in stations are shown; playback still depends on access to each stream provider."; }}
 function render(){let list=currentView==="favorites"?stations.filter(s=>favorites.has(s.stationuuid)):stations;
 const query=$("search").value.trim().toLowerCase(), genre=$("genre").value.toLowerCase();
 if((currentView==="favorites"||currentView==="popular")&&query)list=list.filter(s=>[s.name,s.country,s.state,s.tags].filter(Boolean).join(" ").toLowerCase().includes(query));
