@@ -43,12 +43,16 @@ button{font:inherit;cursor:pointer}.primary{background:linear-gradient(110deg,#3
 <audio id="audio" crossorigin="anonymous"></audio>
 <script>
 const $=id=>document.getElementById(id), audio=$("audio");
-let stations=[], currentView="all", currentCountry="", currentStation=null, favorites=new Set(JSON.parse(localStorage.getItem("vpnradio-favorites")||"[]"));
+let stations=[], currentView="all", currentCountry="", currentStation=null;
+let favoriteStations=[];
+try{favoriteStations=JSON.parse(localStorage.getItem("vpnradio-favorites")||"[]");if(!Array.isArray(favoriteStations))favoriteStations=[]}catch{favoriteStations=[]}
+let favorites=new Set(favoriteStations.map(s=>typeof s==="string"?s:s.stationuuid).filter(Boolean));
+function saveFavorites(){localStorage.setItem("vpnradio-favorites",JSON.stringify(favoriteStations))}
 const endpoints=["https://de1.api.radio-browser.info","https://at1.api.radio-browser.info","https://nl1.api.radio-browser.info"];
 function setStatus(t){$("connection").textContent="● "+t}
 function safeText(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 async function api(path){let last;for(const host of endpoints){try{const r=await fetch(host+path,{headers:{"User-Agent":"VPN-RADIO/0.1"}});if(!r.ok)throw Error("HTTP "+r.status);return await r.json()}catch(e){last=e}}throw last||Error("Directory unavailable")}
-async function load(){setStatus("Loading directory");$("stations").innerHTML='<div class="empty">Connecting to station directory…</div>';
+async function load(){if(currentView==="favorites"){stations=favoriteStations.filter(s=>typeof s==="object"&&s.stationuuid);render();setStatus(stations.length+" saved favorites");return}setStatus("Loading directory");$("stations").innerHTML='<div class="empty">Connecting to station directory…</div>';
 try{let p=new URLSearchParams({hidebroken:"true",limit:"72",order:$("sort").value,reverse:"true"});
 if(currentCountry)p.set("countrycode",currentCountry);
 const q=$("search").value.trim();if(q)p.set("name",q);
@@ -58,7 +62,10 @@ render();setStatus(stations.length+" stations found");
 function render(){let list=currentView==="favorites"?stations.filter(s=>favorites.has(s.stationuuid)):stations;
 if(currentView==="favorites"&&!list.length){$("stations").innerHTML='<div class="empty">No favorites in this result. Search for stations and tap ☆ to save them.</div>';return}
 $("stations").innerHTML=list.length?list.map(s=>'<article class="station"><div class="stationIcon">♫</div><div class="stationInfo"><div class="stationName" title="'+safeText(s.name)+'">'+safeText(s.name||"Unnamed station")+'</div><div class="stationMeta">'+safeText([s.country,s.state,s.tags].filter(Boolean).join(" · ").slice(0,85))+'</div></div><button class="fav '+(favorites.has(s.stationuuid)?"on":"")+'" data-fav="'+safeText(s.stationuuid)+'" title="Favorite">'+(favorites.has(s.stationuuid)?"★":"☆")+'</button><button class="play" data-play="'+safeText(s.stationuuid)+'" title="Play">▶</button></article>').join(""):'<div class="empty">No stations found. Try a different search.</div>'}
-$("stations").addEventListener("click",e=>{const f=e.target.closest("[data-fav]");if(f){const id=f.dataset.fav;favorites.has(id)?favorites.delete(id):favorites.add(id);localStorage.setItem("vpnradio-favorites",JSON.stringify([...favorites]));render();return}const p=e.target.closest("[data-play]");if(p){const s=stations.find(x=>x.stationuuid===p.dataset.play);if(s)play(s)}});
+$("stations").addEventListener("click",e=>{const f=e.target.closest("[data-fav]");if(f){const id=f.dataset.fav;
+if(favorites.has(id)){favorites.delete(id);favoriteStations=favoriteStations.filter(s=>(typeof s==="string"?s:s.stationuuid)!==id)}
+else{const station=stations.find(x=>x.stationuuid===id);if(station){favorites.add(id);favoriteStations.push(station)}}
+saveFavorites();render();return}const p=e.target.closest("[data-play]");if(p){const s=stations.find(x=>x.stationuuid===p.dataset.play);if(s)play(s)}});
 async function play(s){currentStation=s;audio.src=s.url_resolved||s.url;audio.load();$("nowName").textContent=s.name;$("nowStatus").textContent="Connecting…";$("toggle").textContent="Ⅱ";try{await audio.play();$("nowStatus").textContent="LIVE · "+(s.country||"Internet radio");setStatus("Playing")}catch(e){$("nowStatus").textContent="Could not play this stream · "+e.message;setStatus("Playback error")}}
 $("toggle").onclick=async()=>{if(!currentStation){$("nowStatus").textContent="Select a station first";return}if(audio.paused){try{await audio.play();$("toggle").textContent="Ⅱ"}catch(e){$("nowStatus").textContent="Playback failed"}}else{audio.pause();$("toggle").textContent="▶";$("nowStatus").textContent="Paused"}};
 $("stop").onclick=()=>{audio.pause();audio.removeAttribute("src");audio.load();$("toggle").textContent="▶";$("nowStatus").textContent="Stopped"};
@@ -66,6 +73,7 @@ $("volume").oninput=e=>audio.volume=Number(e.target.value);
 audio.addEventListener("waiting",()=>$("nowStatus").textContent="Buffering…");
 audio.addEventListener("playing",()=>$("nowStatus").textContent="LIVE · "+(currentStation?.country||"Internet radio"));
 audio.addEventListener("error",()=>$("nowStatus").textContent="Stream unavailable. Try another station.");
+audio.addEventListener("ended",()=>{$("toggle").textContent="▶";$("nowStatus").textContent="Stream ended."});
 $("searchBtn").onclick=()=>{currentView="all";currentCountry="";$("heading").textContent="Discover stations";load()};
 $("search").addEventListener("keydown",e=>{if(e.key==="Enter")$("searchBtn").click()});
 $("sort").onchange=load;
