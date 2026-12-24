@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, net } = require("electron");
+const { app, BrowserWindow, ipcMain, net, shell } = require("electron");
 const path = require("path");
 
 const DIRECTORY_HOSTS = [
@@ -34,6 +34,8 @@ ipcMain.handle("radio:search", async (_event, filters = {}) => {
   }
   throw new Error(lastError?.message || "All radio directory servers are unavailable");
 });
+
+ipcMain.handle("radio:open-nogoum", async () => shell.openExternal("https://www.nogoumfm.net/live-radio-stream"));
 
 function createWindow() {
   const win = new BrowserWindow({
