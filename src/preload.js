@@ -1,5 +1,6 @@
-const { contextBridge } = require("electron");
+const { contextBridge, ipcRenderer } = require("electron");
 contextBridge.exposeInMainWorld("radioApp", Object.freeze({
   platform: process.platform,
-  version: "0.1.0"
+  version: "0.1.0",
+  searchStations: (filters) => ipcRenderer.invoke("radio:search", filters)
 }));
